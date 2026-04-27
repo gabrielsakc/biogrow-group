@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biogrow Group — One Vision. Ten Futures.</title>
+  <meta name="description" content="Biogrow Group is a diversified holding company with 10 businesses across AI, agriculture, technology, and construction.">
+
+
+  <style>
+    /* ─── RESET ───────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:            #080808;
+      --surface:       #111111;
+      --border:        rgba(255,255,255,0.07);
+      --border-hover:  rgba(255,255,255,0.14);
+      --text:          #FFFFFF;
+      --text-2:        rgba(255,255,255,0.45);
+      --text-3:        rgba(255,255,255,0.2);
+      --accent:        #3A6B47;
+      --accent-light:  #5EAD6B;
+      --f-display:     'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --f-body:        'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --ease-spring:   cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out:      cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    html { scroll-behavior: smooth; background: var(--bg); }
+
+    body {
+      font-family: var(--f-body);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ─── GRAIN OVERLAY ───────────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* ─── CUSTOM CURSOR ──────────────────────────────────────────── */
+    #c-dot {
+      width: 5px; height: 5px;
+      background: #fff;
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+    #c-ring {
+      width: 34px; height: 34px;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out),
+                  border-color 0.3s, opacity 0.3s;
+      will-change: transform;
+    }
+    #c-ring.expand {
+      width: 56px; height: 56px;
+      border-color: rgba(255,255,255,0.55);
+    }
+
+    /* ─── PAGE LOADER (biogrow holding splash) ───────────────────── */
+    #loader {
+      position: fixed; inset: 0; z-index: 9000;
+      background: #020503;
+      transition: opacity 0.75s var(--ease-out);
+    }
+    #loader.out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .biogrow-scene {
+      position: relative;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(rgba(40,255,120,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(40,255,120,.08) 1px, transparent 1px),
+        radial-gradient(circle at center, #12351f 0%, #06110a 65%, #020503 100%);
+      background-size: 42px 42px, 42px 42px, 100% 100%;
+      animation: gridMove 12s linear infinite;
+      perspective: 1200px;
+    }
+
+    .biogrow-glow {
+      position: absolute;
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(51,255,126,.32), transparent 65%);
+      filter: blur(35px);
+      animation: pulseGlow 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .biogrow-title {
+      position: relative;
+      margin: 0;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      font-size: clamp(42px, 8vw, 110px);
+      line-height: 1;
+      letter-spacing: 0.08em;
+      color: #d8ffe2;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 12px rgba(91,255,145,.9),
+        0 0 35px rgba(91,255,145,.5);
+      opacity: 0;
+      transform: scale(.4) rotateX(70deg);
+      animation: materialize 2.6s cubic-bezier(.19,1,.22,1) forwards;
+    }
+
+    .biogrow-title::before,
+    .biogrow-title::after {
+      content: "Biogrow Holding";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .biogrow-title::before {
+      color: #64ff9a;
+      clip-path: inset(0 0 52% 0);
+      animation: glitchTop 2.6s linear forwards;
+    }
+    .biogrow-title::after {
+      color: #00ffcc;
+      clip-path: inset(48% 0 0 0);
+      animation: glitchBottom 2.6s linear forwards;
+    }
+
+    @keyframes materialize {
+      0% {
+        opacity: 0;
+        filter: blur(22px);
+        transform: scale(.4) rotateX(70deg);
+        letter-spacing: .45em;
+      }
+      40% {
+        opacity: 1;
+        filter: blur(0);
+        transform: scale(1.05) rotateX(0deg);
+        letter-spacing: .08em;
+      }
+      60% {
+        transform: scale(1);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: scale(1) rotateX(0deg);
+        letter-spacing: .08em;
+      }
+    }
+
+    @keyframes gridMove {
+      from { background-position: 0 0, 0 0, center; }
+      to   { background-position: 42px 42px, 42px 42px, center; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(.85); opacity: .35; }
+      50%      { transform: scale(1.25); opacity: .8; }
+    }
+
+    @keyframes glitchTop {
+      0%, 35% { transform: translate(0); opacity: 0; }
+      37%     { transform: translate(-8px, -3px); opacity: .75; }
+      39%     { transform: translate(6px, 2px); opacity: .45; }
+      42%, 100% { transform: translate(0); opacity: 0; }
+    }
+
+    @keyframes glitchBottom {
+      0%, 35% { transform: translate(0); opacity: 0; }
+      37%     { transform: translate(7px, 3px); opacity: .6; }
+      39%     { transform: translate(-5px, -2px); opacity: .45; }
+      42%, 100% { transform: translate(0); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .biogrow-scene { animation: none; }
+      .biogrow-glow { animation: none; opacity: .5; }
+      .biogrow-title,
+      .biogrow-title::before,
+      .biogrow-title::after { animation: none; opacity: 1; transform: none; filter: none; }
+      .biogrow-title::before, .biogrow-title::after { opacity: 0; }
+    }
+
+    /* ─── NAVIGATION ─────────────────────────────────────────────── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 800;
+      padding: 2.2rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: padding 0.5s var(--ease-out), background 0.5s, backdrop-filter 0.5s;
+    }
+    .nav.scrolled {
+      padding: 1.2rem 3rem;
+      background: rgba(8,8,8,0.88);
+      backdrop-filter: blur(24px);
+    }
+    .nav__logo {
+      font-family: var(--f-display);
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp 0.7s var(--ease-spring) 1.8s forwards;
+    }
+    .nav__logo span { color: var(--accent-light); }
+
+    .nav__right {
+      display: flex; align-items: center; gap: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s var(--ease-spring) 1.9s forwards;
+    }
+    .nav__menu-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .nav__btn {
+      background: none; border: none;
+      width: 26px; height: 18px;
+      position: relative;
+      cursor: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .nav__btn span {
+      display: block; height: 1px;
+      background: var(--text);
+      transition: transform 0.55s var(--ease-spring), opacity 0.3s, width 0.4s var(--ease-spring);
+    }
+    .nav__btn span:nth-child(2) { width: 60%; align-self: flex-end; }
+    .nav__btn.open span:nth-child(1) { transform: translateY(8.5px) rotate(45deg); width: 100%; }
+    .nav__btn.open span:nth-child(2) { transform: translateY(-8.5px) rotate(-45deg); width: 100%; }
+
+    /* ─── NAV OVERLAY ────────────────────────────────────────────── */
+    .nav-overlay {
+      position: fixed; inset: 0; z-index: 700;
+      background: rgba(5,5,5,0.96);
+      backdrop-filter: blur(32px);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 7rem 3rem 4rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s var(--ease-out);
+    }
+    .nav-overlay.open { opacity: 1; pointer-events: all; }
+
+    .nav-overlay__list { list-style: none; }
+    .nav-overlay__list li { overflow: hidden; }
+    .nav-overlay__list a {
+      font-family: var(--f-display);
+      font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      display: inline-block;
+      padding: 0.25em 0;
+      transform: translateY(110%);
+      transition: transform 0.7s var(--ease-spring), color 0.25s;
+    }
+    .nav-overlay__list a:hover { color: var(--accent-light); }
+
+    .nav-overlay.open .nav-overlay__list li:nth-child(1) a { transform: translateY(0); transition-delay: 0.04s; }
+    .nav-overlay.open .nav-overlay__list li:nth-child(2) a { transform: translateY(0); transition-delay: 0.09s; }
+    .nav-overlay.open .nav-overlay__list li:nth-child(3) a { transform: translateY(0); transition-delay: 0.14s; }
+    .nav-overlay.open .nav-overlay__list li:nth-child(4) a { transform: translateY(0); transition-delay: 0.19s; }
+    .nav-overlay.open .nav-overlay__list li:nth-child(5) a { transform: translateY(0); transition-delay: 0.24s; }
+
+    .nav-overlay__footer {
+      margin-top: auto;
+      display: flex; gap: 2.5rem; flex-wrap: wrap;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.55s, transform 0.55s var(--ease-out);
+    }
+    .nav-overlay.open .nav-overlay__footer {
+      opacity: 1; transform: translateY(0);
+      transition-delay: 0.38s;
+    }
+    .nav-overlay__footer a {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      transition: color 0.2s;
+    }
+    .nav-overlay__footer a:hover { color: var(--text-2); }
+
+    /* ─── HERO ───────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100dvh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 3rem 5.5rem;
+      position: relative; overflow: hidden;
+    }
+
+    /* Background grid */
+    .hero__bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 65% 55% at 15% 65%, rgba(58,107,71,0.1), transparent),
+        radial-gradient(ellipse 45% 45% at 85% 25%, rgba(90,70,180,0.07), transparent);
+    }
+    .hero__bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 20%, transparent 80%);
+    }
+
+    #heroCanvas {
+      position: absolute; inset: 0; z-index: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+    #heroCanvas.visible { opacity: 1; }
+
+    .hero__content { position: relative; z-index: 1; }
+
+    .hero__eyebrow {
+      display: inline-flex; align-items: center; gap: 0.7rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      margin-bottom: 2.8rem;
+      opacity: 0;
+      animation: fadeUp 0.7s var(--ease-spring) 2s forwards;
+    }
+    .hero__eyebrow::before {
+      content: '';
+      width: 22px; height: 1px;
+      background: var(--accent-light);
+    }
+
+    .hero__headline {
+      font-family: var(--f-display);
+      font-size: clamp(3.8rem, 9.5vw, 8.5rem);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.035em;
+      margin-bottom: 3.5rem;
+    }
+
+    .hero__line { overflow: hidden; display: block; }
+
+    .hero__word {
+      display: inline-block;
+      transform: translateY(112%);
+      transition: transform 1.05s var(--ease-spring);
+    }
+
+    .hero__word--stroke {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255,255,255,0.28);
+      font-style: italic;
+    }
+
+    /* Cycler: rotates through 10 company names, lands on "Biogrow" */
+    .hero__word--cycler {
+      display: inline-grid;
+      grid-template-areas: "stack";
+      vertical-align: top;
+      height: 1em;
+      line-height: 1;
+      overflow: hidden;
+      font-style: italic;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255,255,255,0.28);
+      filter:
+        drop-shadow(0 0 0px rgba(94,173,107,0))
+        drop-shadow(0 0 0px rgba(94,173,107,0));
+      transition:
+        transform 1.05s var(--ease-spring),
+        color 0.7s var(--ease-out),
+        -webkit-text-fill-color 0.7s var(--ease-out),
+        -webkit-text-stroke-color 0.7s var(--ease-out),
+        -webkit-text-stroke-width 0.7s var(--ease-out),
+        filter 0.9s var(--ease-out);
+    }
+    .hero__word--cycler.is-final {
+      color: var(--accent-light);
+      -webkit-text-fill-color: var(--accent-light);
+      -webkit-text-stroke: 0 transparent;
+      overflow: visible;
+      filter:
+        drop-shadow(0 0 16px rgba(94,173,107,0.55))
+        drop-shadow(0 0 48px rgba(94,173,107,0.22));
+    }
+    .hcyc-item {
+      grid-area: stack;
+      align-self: end;
+      justify-self: start;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(85%);
+      transition:
+        opacity 0.32s ease,
+        transform 0.46s var(--ease-spring);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .hcyc-item.is-active { opacity: 1; transform: translateY(0); }
+    .hcyc-item.is-out    { opacity: 0; transform: translateY(-85%); }
+    .hcyc-item--final.is-active {
+      transition:
+        opacity 0.55s var(--ease-spring),
+        transform 0.7s var(--ease-spring);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hcyc-item { transition: none; }
+    }
+
+    /* Staggered reveal triggered by JS */
+    .hero__headline.go .hero__line:nth-child(1) .hero__word { transform: translateY(0); transition-delay: 0.85s; }
+    .hero__headline.go .hero__line:nth-child(2) .hero__word { transform: translateY(0); transition-delay: 0.96s; }
+    .hero__headline.go .hero__line:nth-child(3) .hero__word { transform: translateY(0); transition-delay: 1.07s; }
+
+    /* Override delay per-property on cycler so the "Biogrow" land effect (color/glow)
+       fires immediately when JS adds .is-final, not 960ms later. */
+    .hero__headline.go .hero__line:nth-child(2) .hero__word--cycler {
+      transition-property: transform, color, -webkit-text-fill-color, -webkit-text-stroke-color, -webkit-text-stroke-width, filter;
+      transition-duration: 1.05s, 0.7s, 0.7s, 0.7s, 0.7s, 0.9s;
+      transition-timing-function: var(--ease-spring), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out);
+      transition-delay: 0.96s, 0s, 0s, 0s, 0s, 0s;
+    }
+
+    .hero__sub {
+      display: flex; align-items: flex-start; gap: 4rem; flex-wrap: wrap;
+    }
+    .hero__tagline {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      max-width: 38ch;
+      line-height: 1.75;
+      opacity: 0;
+      animation: fadeUp 0.8s var(--ease-spring) 2.2s forwards;
+    }
+    .hero__stats {
+      display: flex; gap: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s var(--ease-spring) 2.35s forwards;
+    }
+    .hero__stat-item {
+      padding-left: 1.2rem;
+      border-left: 1px solid var(--border);
+    }
+    .hero__stat-num {
+      font-family: var(--f-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .hero__stat-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    /* Scroll indicator */
+    .hero__scroll {
+      position: absolute;
+      right: 3rem; bottom: 5.5rem;
+      z-index: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 0.9rem;
+      opacity: 0;
+      animation: fadeUp 0.7s var(--ease-spring) 2.6s forwards;
+    }
+    .hero__scroll-label {
+      writing-mode: vertical-rl;
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+    .hero__scroll-track {
+      width: 1px; height: 64px;
+      background: rgba(255,255,255,0.1);
+      position: relative; overflow: hidden;
+    }
+    .hero__scroll-track::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--text-2);
+      animation: scrollDrop 2.2s ease-in-out infinite 3s;
+    }
+    @keyframes scrollDrop {
+      0%   { transform: translateY(-100%); }
+      45%  { transform: translateY(0); }
+      100% { transform: translateY(100%); }
+    }
+
+    /* ─── MARQUEE ────────────────────────────────────────────────── */
+    .marquee {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+      overflow: hidden;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-item {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      padding: 0 2.8rem;
+      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 2.8rem;
+    }
+    .marquee-item::after { content: '×'; color: var(--text-3); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── SECTION COMMONS ────────────────────────────────────────── */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4.5rem;
+    }
+    .section-tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .section-tag::before {
+      content: '';
+      width: 18px; height: 1px;
+      background: var(--text-3);
+    }
+    .section-h2 {
+      font-family: var(--f-display);
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    /* Scroll reveal */
+    .r {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.85s var(--ease-spring), transform 0.85s var(--ease-spring);
+    }
+    .r.vis { opacity: 1; transform: translateY(0); }
+
+    /* ─── COMPANIES SECTION ──────────────────────────────────────── */
+    .companies {
+      padding: 6rem 3rem;
+      background: #f7f7f5;
+      /* Override CSS vars for light context */
+      --bg:           #f7f7f5;
+      --surface:      #efefed;
+      --border:       rgba(0,0,0,0.09);
+      --border-hover: rgba(0,0,0,0.18);
+      --text:         #0a0a0a;
+      --text-2:       rgba(0,0,0,0.50);
+      --text-3:       rgba(0,0,0,0.28);
+    }
+    /* Hardcoded color overrides for light context */
+    .companies .feat__num       { color: rgba(0,0,0,0.05); }
+    .companies .feat:hover      { background: rgba(0,0,0,0.018); }
+    .companies .feat__badge     { background: rgba(0,0,0,0.04); }
+    .companies .co-card:hover   { background: rgba(0,0,0,0.025); z-index: 1; }
+    .companies .feat::before {
+      background:
+        radial-gradient(ellipse 60% 90% at 95% 50%, rgba(100,80,220,0.06), transparent),
+        radial-gradient(ellipse 50% 70% at 5% 80%, rgba(58,107,71,0.06), transparent);
+    }
+    /* Company names → dark green */
+    .companies .feat__name,
+    .companies .co-card__name  { color: #2d5538; }
+    /* Pills / tags → black */
+    .companies .feat__pill      { color: #0a0a0a; background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.14); }
+    .companies .co-card__pill   { color: #0a0a0a; background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.14); }
+
+    /* ── Featured card — Ununpentium Labs ── */
+    .feat {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4rem 4.5rem;
+      margin-bottom: 2px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      align-items: end;
+      gap: 3rem;
+      min-height: 300px;
+      cursor: none;
+      transition: border-color 0.45s var(--ease-out), background 0.45s;
+    }
+    .feat::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 90% at 95% 50%, rgba(100,80,220,0.09), transparent),
+        radial-gradient(ellipse 50% 70% at 5% 80%, rgba(58,107,71,0.07), transparent);
+      pointer-events: none;
+    }
+    .feat:hover {
+      border-color: var(--border-hover);
+      background: rgba(255,255,255,0.015);
+    }
+    .feat__num {
+      position: absolute;
+      bottom: 2.5rem; right: 4.5rem;
+      font-family: var(--f-display);
+      font-size: clamp(5rem, 10vw, 8rem);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      color: rgba(255,255,255,0.04);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .feat__pill {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #B8A8F8;
+      background: rgba(100,80,220,0.1);
+      border: 1px solid rgba(184,168,248,0.2);
+      margin-bottom: 1.6rem;
+      width: fit-content;
+    }
+    .feat__pill::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .feat__name {
+      font-family: var(--f-display);
+      font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 0.95;
+      margin-bottom: 1.4rem;
+    }
+    .feat__desc {
+      font-size: 0.87rem;
+      color: var(--text-2);
+      max-width: 58ch;
+      line-height: 1.75;
+    }
+    .feat__arrow {
+      position: absolute;
+      top: 2.5rem; right: 4.5rem;
+      width: 42px; height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.35s, border-color 0.35s, transform 0.5s var(--ease-spring);
+    }
+    .feat:hover .feat__arrow {
+      background: rgba(184,168,248,0.12);
+      border-color: rgba(184,168,248,0.3);
+      transform: rotate(-45deg);
+    }
+    .feat__badge {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem 1.6rem;
+      align-self: flex-start;
+    }
+    .feat__badge-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 0.3rem;
+    }
+    .feat__badge-val {
+      font-family: var(--f-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: #B8A8F8;
+    }
+    .feat__badge-sub {
+      font-size: 0.7rem;
+      color: var(--text-3);
+      margin-top: 0.2rem;
+    }
+
+    /* ── Company grid ── */
+    .co-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .co-card {
+      position: relative;
+      padding: 2.8rem 2.4rem;
+      border: 1px solid var(--border);
+      cursor: none;
+      overflow: hidden;
+      transition: background 0.4s var(--ease-out), border-color 0.4s;
+    }
+    .co-card:hover {
+      background: rgba(255,255,255,0.025);
+      border-color: var(--border-hover);
+      z-index: 1;
+    }
+    .co-card__num {
+      font-family: var(--f-display);
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      color: var(--text-3);
+      margin-bottom: 1.4rem;
+    }
+    .co-card__pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.57rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid;
+      margin-bottom: 1rem;
+    }
+    .co-card__pill::before {
+      content: '';
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Pill color variants */
+    .p-green  { color: #6BBF7A; border-color: rgba(107,191,122,0.25); background: rgba(107,191,122,0.06); }
+    .p-amber  { color: #D4A06A; border-color: rgba(212,160,106,0.25); background: rgba(212,160,106,0.06); }
+    .p-blue   { color: #7AAEE8; border-color: rgba(122,174,232,0.25); background: rgba(122,174,232,0.06); }
+    .p-teal   { color: #68C4B5; border-color: rgba(104,196,181,0.25); background: rgba(104,196,181,0.06); }
+    .p-rose   { color: #D47B8A; border-color: rgba(212,123,138,0.25); background: rgba(212,123,138,0.06); }
+    .p-slate  { color: #8FA0B4; border-color: rgba(143,160,180,0.25); background: rgba(143,160,180,0.06); }
+
+    .co-card__name {
+      font-family: var(--f-display);
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 0.85rem;
+    }
+    .co-card__desc {
+      font-size: 0.8rem;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+    .co-card__arrow {
+      position: absolute;
+      top: 2.4rem; right: 2.2rem;
+      width: 30px; height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: translate(4px, -4px);
+      transition: opacity 0.3s, transform 0.45s var(--ease-spring), border-color 0.3s;
+    }
+    .co-card:hover .co-card__arrow {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+
+    /* ─── CARD & FEAT IMAGES ─────────────────────────────────────── */
+    a.co-card { display: block; }
+    a.feat    { display: grid; }
+
+    .co-card__img {
+      margin: -2.8rem -2.4rem 1.8rem;
+      height: 180px;
+      overflow: hidden;
+    }
+    .co-card__img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.52;
+      filter: grayscale(18%) brightness(0.82);
+      transition: opacity 0.45s var(--ease-out),
+                  transform 0.58s var(--ease-out),
+                  filter 0.45s;
+      will-change: transform;
+    }
+    .co-card:hover .co-card__img img {
+      opacity: 0.78;
+      transform: scale(1.07);
+      filter: grayscale(0%) brightness(0.95);
+    }
+
+    /* Featured hero image — right panel */
+    .feat__img {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 46%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .feat__img::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to right, var(--bg) 0%, transparent 55%),
+        linear-gradient(to top,   var(--bg) 0%, transparent 40%);
+      z-index: 1;
+    }
+    .feat__img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.22;
+      transition: opacity 0.45s;
+    }
+    .feat:hover .feat__img img { opacity: 0.34; }
+
+    @media (max-width: 1100px) { .feat__img { display: none; } }
+    @media (max-width: 768px)  {
+      .co-card__img {
+        height: 140px;
+        margin: -2.5rem -1.8rem 1.5rem;
+      }
+    }
+
+    /* ─── PHILOSOPHY STRIP ───────────────────────────────────────── */
+    .philosophy {
+      padding: 7rem 3rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .philosophy__tag {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 2.5rem;
+    }
+    .philosophy__q {
+      font-family: var(--f-display);
+      font-size: clamp(2.2rem, 5vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      max-width: 18ch;
+      margin: 0 auto 2.5rem;
+    }
+    .philosophy__q em {
+      font-style: italic;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255,255,255,0.28);
+    }
+    .philosophy__body {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      max-width: 50ch;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    /* ─── ABOUT / STATS ──────────────────────────────────────────── */
+    .about {
+      padding: 8rem 3rem;
+    }
+    .about__inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8rem;
+      align-items: center;
+    }
+    .about__headline {
+      font-family: var(--f-display);
+      font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 1.8rem;
+    }
+    .about__body {
+      font-size: 0.87rem;
+      color: var(--text-2);
+      line-height: 1.8;
+      max-width: 46ch;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+    .stat {
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+    }
+    .stat + .stat { margin-left: 2rem; }
+    .stat__num {
+      font-family: var(--f-display);
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+    }
+    .stat__num sup {
+      font-size: 1rem;
+      opacity: 0.4;
+      vertical-align: super;
+    }
+    .stat__label {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────── */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 4.5rem 3rem 2.5rem;
+    }
+    .footer__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 3rem;
+      margin-bottom: 4rem;
+      flex-wrap: wrap;
+    }
+    .footer__brand {
+      font-family: var(--f-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 0.7rem;
+    }
+    .footer__brand span { color: var(--accent-light); }
+    .footer__tagline {
+      font-size: 0.77rem;
+      color: var(--text-3);
+      max-width: 26ch;
+      line-height: 1.65;
+    }
+    .footer__cols {
+      display: flex;
+      gap: 4.5rem;
+      flex-wrap: wrap;
+    }
+    .footer__col-title {
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 1.2rem;
+    }
+    .footer__col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .footer__col ul a {
+      font-size: 0.8rem;
+      color: var(--text-2);
+      transition: color 0.2s;
+    }
+    .footer__col ul a:hover { color: var(--text); }
+    .footer__bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer__copy {
+      font-size: 0.7rem;
+      color: var(--text-3);
+      letter-spacing: 0.05em;
+    }
+    .footer__legal {
+      display: flex; gap: 1.5rem;
+    }
+    .footer__legal a {
+      font-size: 0.7rem;
+      color: var(--text-3);
+      transition: color 0.2s;
+    }
+    .footer__legal a:hover { color: var(--text-2); }
+
+    /* ─── KEYFRAMES ──────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── IMPACT / NUMBERS ──────────────────────────────────────── */
+    .impact { padding: 9rem 3rem; border-top: 1px solid var(--border); }
+    .impact__inner { max-width: 1360px; margin: 0 auto; }
+    .impact__grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 4rem;
+    }
+    .impact__cell { background: var(--bg); padding: 3.5rem; }
+    .impact__cell--lead { background: #0e1a11; }
+    .impact__big {
+      font-family: var(--f-display);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 0.6rem;
+    }
+    .impact__big span { color: var(--accent-light); }
+    .impact__label {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 0.8rem;
+    }
+    .impact__desc { font-size: 0.8rem; color: var(--text-2); line-height: 1.75; max-width: 34ch; }
+
+    /* ─── SECTORS ────────────────────────────────────────────────── */
+    .sectors { padding: 9rem 3rem; border-top: 1px solid var(--border); }
+    .sectors__inner { max-width: 1360px; margin: 0 auto; }
+    .sector-item {
+      display: grid;
+      grid-template-columns: 72px 1fr 1fr auto 28px;
+      align-items: center;
+      gap: 3rem;
+      padding: 2.2rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .sector-item:first-child { border-top: 1px solid var(--border); margin-top: 3.5rem; }
+    .sector-item__num { font-size: 0.6rem; letter-spacing: 0.18em; color: var(--text-3); }
+    .sector-item__name {
+      font-family: var(--f-display);
+      font-size: clamp(1.1rem, 2vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      transition: color 0.35s var(--ease-out);
+    }
+    .sector-item:hover .sector-item__name { color: var(--accent-light); }
+    .sector-item__companies { font-size: 0.76rem; color: var(--text-2); line-height: 1.7; }
+    .sector-item__pill {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.3rem 0.85rem; border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3);
+      white-space: nowrap;
+    }
+    .sector-item__arrow {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateX(-6px);
+      transition: opacity 0.3s, transform 0.3s var(--ease-out), border-color 0.3s;
+    }
+    .sector-item:hover .sector-item__arrow { opacity: 1; transform: translateX(0); border-color: var(--border-hover); }
+
+    /* ─── ESG / SUSTAINABILITY ───────────────────────────────────── */
+    .esg { padding: 9rem 3rem; border-top: 1px solid var(--border); background: #0b160d; }
+    .esg__inner { max-width: 1360px; margin: 0 auto; }
+    .esg__grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 20px; overflow: hidden; margin-top: 4rem;
+    }
+    .esg__card { background: #0b160d; padding: 2.5rem 2rem; }
+    .esg__icon {
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      border-radius: 9px; border: 1px solid rgba(94,173,107,0.22); margin-bottom: 1.8rem;
+    }
+    .esg__metric {
+      font-family: var(--f-display); font-size: 2.4rem; font-weight: 800;
+      letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.35rem;
+    }
+    .esg__metric span { color: var(--accent-light); }
+    .esg__name { font-size: 0.78rem; font-weight: 600; margin-bottom: 0.45rem; }
+    .esg__detail { font-size: 0.74rem; color: var(--text-2); line-height: 1.65; }
+
+    /* ─── LEADERSHIP ─────────────────────────────────────────────── */
+    .leadership { padding: 9rem 3rem; border-top: 1px solid var(--border); }
+    .leadership__inner { max-width: 1360px; margin: 0 auto; }
+    .leadership__grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem; margin-top: 4rem;
+    }
+    .leader-card {
+      border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+      transition: border-color 0.4s var(--ease-out);
+    }
+    .leader-card:hover { border-color: var(--border-hover); }
+    .leader-card__avatar {
+      height: 240px; position: relative; overflow: hidden;
+      background: linear-gradient(155deg, #0d2218 0%, #1c4832 60%, #0a1a10 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .leader-card__initials {
+      font-family: var(--f-display); font-size: 3.5rem; font-weight: 800;
+      letter-spacing: -0.04em; color: rgba(255,255,255,0.08); line-height: 1;
+    }
+    .leader-card__accent {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    }
+    .leader-card__body { padding: 1.4rem 1.5rem; }
+    .leader-card__name {
+      font-family: var(--f-display); font-size: 0.95rem; font-weight: 700;
+      letter-spacing: -0.015em; margin-bottom: 0.2rem;
+    }
+    .leader-card__role {
+      font-size: 0.68rem; color: var(--accent-light); letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 0.75rem;
+    }
+    .leader-card__bio { font-size: 0.76rem; color: var(--text-2); line-height: 1.7; }
+
+    /* ─── TIMELINE ───────────────────────────────────────────────── */
+    .timeline { padding: 9rem 3rem; border-top: 1px solid var(--border); overflow: hidden; }
+    .timeline__inner { max-width: 1360px; margin: 0 auto; }
+    .timeline__track {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 0; margin-top: 4rem; position: relative;
+    }
+    .timeline__track::before {
+      content: ''; position: absolute; top: 10px; left: 10px; right: 10px;
+      height: 1px; background: var(--border);
+    }
+    .milestone { padding: 2.5rem 1rem 0; position: relative; }
+    .milestone__dot {
+      position: absolute; top: 0; left: 10px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border); border: 2px solid var(--bg);
+      transition: background 0.35s var(--ease-out);
+    }
+    .milestone:hover .milestone__dot { background: var(--accent-light); }
+    .milestone__year {
+      font-size: 0.6rem; letter-spacing: 0.18em; color: var(--text-3); margin-bottom: 0.55rem;
+    }
+    .milestone__title { font-size: 0.84rem; font-weight: 600; line-height: 1.3; margin-bottom: 0.35rem; }
+    .milestone__desc { font-size: 0.73rem; color: var(--text-2); line-height: 1.65; max-width: 22ch; }
+
+    /* ─── PARTNERS ───────────────────────────────────────────────── */
+    .partners { padding: 7rem 3rem; border-top: 1px solid var(--border); }
+    .partners__inner { max-width: 1360px; margin: 0 auto; }
+    .partners__logos {
+      display: flex; flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-top: 3rem;
+    }
+    .partner-logo {
+      flex: 1; min-width: 150px; padding: 2rem;
+      border-right: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.35s var(--ease-out);
+    }
+    .partner-logo:hover { background: var(--surface); }
+    .partner-logo span {
+      font-family: var(--f-display); font-size: 0.74rem; font-weight: 600;
+      letter-spacing: 0.04em; color: var(--text-3); text-align: center;
+      transition: color 0.35s var(--ease-out);
+    }
+    .partner-logo:hover span { color: var(--text); }
+
+    /* ─── INVESTORS ──────────────────────────────────────────────── */
+    .investors { padding: 9rem 3rem 7rem; border-top: 1px solid var(--border); background: var(--surface); }
+    .investors__inner {
+      max-width: 1360px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8rem; align-items: center;
+    }
+    .investors__headline {
+      font-family: var(--f-display); font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1.5rem;
+    }
+    .investors__body { font-size: 0.86rem; color: var(--text-2); line-height: 1.8; margin-bottom: 2.5rem; max-width: 44ch; }
+    .investors__cta {
+      display: inline-flex; align-items: center; gap: 0.85rem;
+      padding: 0.8rem 0.8rem 0.8rem 1.5rem;
+      border: 1px solid var(--border-hover); border-radius: 999px;
+      font-size: 0.8rem; font-weight: 500;
+      transition: all 0.4s var(--ease-out);
+    }
+    .investors__cta:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.22); }
+    .investors__cta-icon {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center;
+      transition: background 0.4s var(--ease-out);
+    }
+    .investors__cta:hover .investors__cta-icon { background: var(--accent); }
+    .investors__metrics {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+    }
+    .inv-metric { background: var(--bg); padding: 2.5rem; }
+    .inv-metric__num {
+      font-family: var(--f-display); font-size: 2.4rem; font-weight: 800;
+      letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.35rem;
+    }
+    .inv-metric__num span { color: var(--accent-light); }
+    .inv-metric__label {
+      font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3);
+    }
+
+    /* Investment thesis */
+    .inv-thesis {
+      max-width: 1360px; margin: 7rem auto 0;
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+    }
+    .inv-thesis-card { background: var(--bg); padding: 3rem 2.5rem; position: relative; }
+    .inv-thesis-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: linear-gradient(90deg, var(--accent) 0%, transparent 80%);
+      opacity: 0; transition: opacity 0.4s var(--ease-out);
+    }
+    .inv-thesis-card:hover::before { opacity: 1; }
+    .inv-thesis-card__num {
+      font-family: var(--f-display); font-size: 0.6rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent-light); margin-bottom: 1.4rem;
+    }
+    .inv-thesis-card__title {
+      font-family: var(--f-display); font-size: 1.05rem; font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 0.9rem;
+    }
+    .inv-thesis-card__body { font-size: 0.8rem; color: var(--text-2); line-height: 1.75; }
+
+    /* Highlights bar */
+    .inv-highlights {
+      max-width: 1360px; margin: 5rem auto 0;
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+    }
+    .inv-hl { background: var(--surface); padding: 2rem 2rem; }
+    .inv-hl__icon {
+      width: 32px; height: 32px; margin-bottom: 1rem;
+      border-radius: 8px; background: rgba(94,173,107,0.1);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .inv-hl__icon svg { width: 15px; height: 15px; stroke: var(--accent-light); }
+    .inv-hl__label { font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); margin-bottom: 0.4rem; }
+    .inv-hl__value { font-family: var(--f-display); font-size: 0.92rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+
+    /* Proof / table section */
+    .inv-proof {
+      max-width: 1360px; margin: 5rem auto 0;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start;
+    }
+    .inv-proof__label {
+      font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text-3); margin-bottom: 2rem;
+    }
+    .inv-proof-row {
+      display: grid; grid-template-columns: 1fr auto;
+      align-items: center; gap: 1rem;
+      padding: 1.1rem 0; border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .inv-proof-row:first-of-type { border-top: 1px solid var(--border); }
+    .inv-proof-row__key { color: var(--text-2); }
+    .inv-proof-row__val { font-weight: 600; white-space: nowrap; }
+    .inv-proof-row__val.green { color: var(--accent-light); }
+    .inv-structure__label { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-3); margin-bottom: 2rem; }
+    .inv-structure-item {
+      display: flex; gap: 1rem; align-items: flex-start;
+      padding: 1.25rem 0; border-bottom: 1px solid var(--border);
+    }
+    .inv-structure-item:first-of-type { border-top: 1px solid var(--border); }
+    .inv-structure-item__dot {
+      margin-top: 0.3rem; flex-shrink: 0;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent-light);
+    }
+    .inv-structure-item__title { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .inv-structure-item__desc { font-size: 0.75rem; color: var(--text-2); line-height: 1.6; }
+
+    /* Documents */
+    .inv-docs {
+      max-width: 1360px; margin: 5rem auto 0;
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem;
+    }
+    .inv-doc-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+      padding: 2rem; display: flex; flex-direction: column; gap: 0.8rem;
+      transition: border-color 0.35s var(--ease-out), background 0.35s var(--ease-out);
+      cursor: pointer;
+    }
+    .inv-doc-card:hover { border-color: var(--border-hover); background: rgba(255,255,255,0.02); }
+    .inv-doc-card__tag {
+      font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--accent-light); font-weight: 600;
+    }
+    .inv-doc-card__title { font-size: 0.88rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+    .inv-doc-card__meta { font-size: 0.7rem; color: var(--text-3); margin-top: auto; }
+    .inv-doc-card__arrow {
+      width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .inv-doc-card:hover .inv-doc-card__arrow { background: var(--accent); border-color: var(--accent); }
+
+    /* ─── CAREERS ────────────────────────────────────────────────── */
+    .careers { padding: 9rem 3rem; border-top: 1px solid var(--border); }
+    .careers__inner { max-width: 1360px; margin: 0 auto; }
+    .career-role {
+      display: grid; grid-template-columns: 1fr 160px 140px auto;
+      align-items: center; gap: 2rem;
+      padding: 1.75rem 0; border-bottom: 1px solid var(--border);
+    }
+    .career-role:first-child { border-top: 1px solid var(--border); margin-top: 3.5rem; }
+    .career-role__title { font-size: 0.9rem; font-weight: 600; letter-spacing: -0.01em; }
+    .career-role__company { font-size: 0.72rem; color: var(--text-2); }
+    .career-role__location { font-size: 0.72rem; color: var(--text-3); }
+    .career-role__tag {
+      display: inline-flex; padding: 0.28rem 0.75rem; border-radius: 999px;
+      border: 1px solid var(--border); font-size: 0.58rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-3);
+    }
+    .career-role__arrow {
+      opacity: 0.35; transition: opacity 0.3s, transform 0.3s var(--ease-out);
+    }
+    .career-role:hover .career-role__arrow { opacity: 1; transform: translateX(4px); }
+
+    /* ─── CONTACT CTA ────────────────────────────────────────────── */
+    .contact-cta { padding: 10rem 3rem; border-top: 1px solid var(--border); text-align: center; }
+    .contact-cta__inner { max-width: 640px; margin: 0 auto; }
+    .contact-cta__tag {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--text-3); margin-bottom: 2rem;
+    }
+    .contact-cta__tag::before { content: ''; width: 18px; height: 1px; background: var(--text-3); }
+    .contact-cta__headline {
+      font-family: var(--f-display); font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; margin-bottom: 1.5rem;
+    }
+    .contact-cta__headline em {
+      display: block; font-style: italic; color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255,255,255,0.28);
+    }
+    .contact-cta__body {
+      font-size: 0.87rem; color: var(--text-2); line-height: 1.8; margin-bottom: 3rem;
+    }
+    .contact-cta__actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-cta-primary {
+      display: inline-flex; align-items: center; gap: 0.85rem;
+      padding: 0.8rem 0.8rem 0.8rem 1.5rem;
+      background: var(--text); color: var(--bg); border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600;
+      transition: background 0.4s var(--ease-out), transform 0.3s var(--ease-out);
+    }
+    .btn-cta-primary:hover { background: var(--accent-light); transform: scale(1.02); }
+    .btn-cta-primary .ic {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center;
+    }
+    .btn-cta-ghost {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      padding: 0.8rem 1.5rem; border: 1px solid var(--border-hover); border-radius: 999px;
+      font-size: 0.8rem; font-weight: 500; color: var(--text-2);
+      transition: all 0.4s var(--ease-out);
+    }
+    .btn-cta-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.28); }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .co-grid { grid-template-columns: repeat(2, 1fr); }
+      .feat { grid-template-columns: 1fr; }
+      .feat__badge { display: none; }
+      .about__inner { grid-template-columns: 1fr; gap: 4rem; }
+      .impact__grid { grid-template-columns: 1fr 1fr; }
+      .esg__grid { grid-template-columns: 1fr 1fr; }
+      .leadership__grid { grid-template-columns: repeat(2, 1fr); }
+      .investors__inner { grid-template-columns: 1fr; gap: 4rem; }
+    }
+    @media (max-width: 768px) {
+      body { cursor: auto; }
+      #c-dot, #c-ring { display: none; }
+      .nav { padding: 1.4rem 1.5rem; }
+      .nav.scrolled { padding: 1rem 1.5rem; }
+      .hero { padding: 0 1.5rem 4rem; }
+      .hero__scroll { right: 1.5rem; bottom: 4rem; }
+      .companies { padding: 4rem 1.5rem; }
+      .co-grid { grid-template-columns: 1fr; }
+      .feat { padding: 2.5rem 1.8rem; min-height: auto; }
+      .philosophy { padding: 5rem 1.5rem; }
+      .about { padding: 5rem 1.5rem; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 0; }
+      .stat + .stat { margin-left: 0; }
+      .stats .stat:nth-child(n+3) { margin-top: 0; }
+      .footer { padding: 3.5rem 1.5rem 2rem; }
+      .footer__top { flex-direction: column; }
+      .footer__cols { gap: 2.5rem; }
+      .nav-overlay { padding: 5rem 1.5rem 3rem; }
+      .hero__sub { flex-direction: column; gap: 2rem; }
+      .impact, .sectors, .esg, .leadership, .timeline, .partners, .investors, .careers, .contact-cta { padding: 6rem 1.5rem; }
+      .impact__grid { grid-template-columns: 1fr; }
+      .sector-item { grid-template-columns: 50px 1fr; gap: 1rem; }
+      .sector-item__companies, .sector-item__pill, .sector-item__arrow { display: none; }
+      .esg__grid { grid-template-columns: 1fr 1fr; }
+      .leadership__grid { grid-template-columns: 1fr; }
+      .timeline__track { grid-template-columns: 1fr 1fr; }
+      .timeline__track::before { display: none; }
+      .investors__metrics { grid-template-columns: 1fr 1fr; }
+      .inv-thesis { grid-template-columns: 1fr; }
+      .inv-highlights { grid-template-columns: 1fr 1fr; }
+      .inv-proof { grid-template-columns: 1fr; gap: 3rem; }
+      .inv-docs { grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .career-role { grid-template-columns: 1fr auto; }
+      .career-role__company, .career-role__location, .career-role__tag { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="c-dot"></div>
+  <div id="c-ring"></div>
+
+  <!-- Page Loader -->
+  <div id="loader" aria-hidden="true">
+    <div class="biogrow-scene">
+      <div class="biogrow-glow"></div>
+      <div class="biogrow-title">Biogrow Holding</div>
+    </div>
+  </div>
+
+  <!-- Nav Overlay -->
+  <div class="nav-overlay" id="navOverlay">
+    <ul class="nav-overlay__list">
+      <li><a href="#companies">Companies</a></li>
+      <li><a href="#philosophy">Philosophy</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#investors">Investors</a></li>
+    </ul>
+    <div class="nav-overlay__footer">
+      <a href="#">LinkedIn</a>
+      <a href="#">Press</a>
+      <a href="#">Careers</a>
+      <a href="mailto:hello@biogrowgroup.com">hello@biogrowgroup.com</a>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav" id="mainNav">
+    <a href="#" class="nav__logo">Biogrow<span>.</span>Group</a>
+    <div class="nav__right">
+      <span class="nav__menu-label">Menu</span>
+      <button class="nav__btn" id="navBtn" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════ HERO ══════════════════════════════════ -->
+  <section class="hero" id="home">
+    <div class="hero__bg"></div>
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero__content">
+
+      <p class="hero__eyebrow">Biogrow Holding Group &nbsp;·&nbsp; Est. 2011</p>
+
+      <h1 class="hero__headline" id="heroH1">
+        <span class="hero__line"><span class="hero__word">One Vision.</span></span>
+        <span class="hero__line"><span class="hero__word hero__word--cycler" id="heroCycler" aria-label="Biogrow">
+          <span class="hcyc-item">Ununpentium</span>
+          <span class="hcyc-item">Cattlegrow</span>
+          <span class="hcyc-item">Roadmaster</span>
+          <span class="hcyc-item">Modular Loft</span>
+          <span class="hcyc-item">Prime Blocks</span>
+          <span class="hcyc-item">BG Robotics</span>
+          <span class="hcyc-item">BG Fodder</span>
+          <span class="hcyc-item">BG Feed</span>
+          <span class="hcyc-item">BG Greens</span>
+          <span class="hcyc-item">BG Data</span>
+          <span class="hcyc-item hcyc-item--final">Biogrow</span>
+        </span></span>
+        <span class="hero__line"><span class="hero__word">Futures.</span></span>
+      </h1>
+
+      <div class="hero__sub">
+        <p class="hero__tagline">
+          A diversified holding company building the businesses of tomorrow —
+          from artificial intelligence to regenerative agriculture,
+          modular construction, and beyond.
+        </p>
+        <div class="hero__stats">
+          <div class="hero__stat-item">
+            <div class="hero__stat-num">10</div>
+            <div class="hero__stat-label">Companies</div>
+          </div>
+          <div class="hero__stat-item">
+            <div class="hero__stat-num">23+</div>
+            <div class="hero__stat-label">Countries</div>
+          </div>
+          <div class="hero__stat-item">
+            <div class="hero__stat-num">2011</div>
+            <div class="hero__stat-label">Founded</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="hero__scroll" aria-hidden="true">
+      <span class="hero__scroll-label">Scroll</span>
+      <span class="hero__scroll-track"></span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ MARQUEE ══════════════════════════════ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item">Artificial Intelligence</span>
+      <span class="marquee-item">Forage Production</span>
+      <span class="marquee-item">Animal Nutrition</span>
+      <span class="marquee-item">Vertical Farming</span>
+      <span class="marquee-item">Data &amp; Analytics</span>
+      <span class="marquee-item">Agricultural Robotics</span>
+      <span class="marquee-item">Livestock Management</span>
+      <span class="marquee-item">Modular Construction</span>
+      <span class="marquee-item">Structural Materials</span>
+      <span class="marquee-item">Road Infrastructure</span>
+      <!-- duplicate for seamless loop -->
+      <span class="marquee-item">Artificial Intelligence</span>
+      <span class="marquee-item">Forage Production</span>
+      <span class="marquee-item">Animal Nutrition</span>
+      <span class="marquee-item">Vertical Farming</span>
+      <span class="marquee-item">Data &amp; Analytics</span>
+      <span class="marquee-item">Agricultural Robotics</span>
+      <span class="marquee-item">Livestock Management</span>
+      <span class="marquee-item">Modular Construction</span>
+      <span class="marquee-item">Structural Materials</span>
+      <span class="marquee-item">Road Infrastructure</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ COMPANIES ════════════════════════════ -->
+  <section class="companies" id="companies">
+
+    <div class="section-head r">
+      <div>
+        <p class="section-tag">Group Companies</p>
+        <h2 class="section-h2">Our Portfolio</h2>
+      </div>
+      <div class="section-tag">10 &nbsp;/&nbsp; Companies</div>
+    </div>
+
+    <!-- Featured — Ununpentium Labs -->
+    <a class="feat r" href="https://ununpentiumlabs.com" target="_blank" rel="noopener noreferrer">
+      <div class="feat__img">
+        <img src="images/Ununpentium.png" alt="Ununpentium Labs — Applied AI" loading="lazy">
+      </div>
+      <div class="feat__arrow" aria-hidden="true">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+          <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="feat__pill">Flagship &nbsp;·&nbsp; Artificial Intelligence</div>
+        <div class="feat__name">Ununpentium Labs</div>
+        <p class="feat__desc">
+          Enterprise AI that runs your operations, not just assists them. Applied AI research powering
+          the holding's entire digital intelligence stack — 85% reduction in manual effort,
+          3× faster deployment, and an average of $2.3M in annual savings per client.
+          Technology deployed across all group companies and licensed externally.
+        </p>
+      </div>
+      <div class="feat__badge">
+        <div class="feat__badge-label">Role</div>
+        <div class="feat__badge-val">Flagship</div>
+        <div class="feat__badge-sub">R&amp;D · Internal &amp; Licensing</div>
+      </div>
+      <div class="feat__num" aria-hidden="true">01</div>
+    </a>
+
+    <!-- 3-col grid — remaining 9 companies -->
+    <div class="co-grid">
+
+      <!-- 02 -->
+      <a class="co-card r" href="https://biogrowfodder.com" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/biogrow%20fodder.jpg" alt="Biogrow Fodder — Hydroponic forage" loading="lazy">
+        </div>
+        <div class="co-card__num">02</div>
+        <div class="co-card__pill p-green">Forage &amp; Pasture</div>
+        <div class="co-card__name">Biogrow Fodder</div>
+        <p class="co-card__desc">Automated hydroponic fodder systems delivering premium, nutrient-dense animal feed every day — 90% less water, 80–90% digestibility. Available as equipment or Fodder-as-a-Service.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 03 -->
+      <a class="co-card r" href="https://www.biogrowfeed.com" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/Biogrow%20feed.png" alt="BiogrowFeed — Animal nutrition" loading="lazy">
+        </div>
+        <div class="co-card__num">03</div>
+        <div class="co-card__pill p-amber">Animal Nutrition</div>
+        <div class="co-card__name">BiogrowFeed</div>
+        <p class="co-card__desc">Fresh hydroponic barley fodder for horses and livestock — high water content, exceptional palatability, and proven digestibility. Scalable systems from 50 kg to 200 kg daily output.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 04 -->
+      <a class="co-card r" href="https://www.biogrowgreens.com" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/Biogrow%20greens.png" alt="BiogrowGreens — Vertical farming" loading="lazy">
+        </div>
+        <div class="co-card__num">04</div>
+        <div class="co-card__pill p-green">Vertical Farming</div>
+        <div class="co-card__name">BiogrowGreens</div>
+        <p class="co-card__desc">25,000 sq ft controlled-environment facility in South Carolina. 990 aeroponic towers producing 220,000 lbs of pesticide-free tomatoes and premium greens monthly — 95% less water.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 05 -->
+      <a class="co-card r" href="https://bgdatabuilders.com" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/BG%20Data%20Builders.png" alt="BG Data Builders — Data infrastructure" loading="lazy">
+        </div>
+        <div class="co-card__num">05</div>
+        <div class="co-card__pill p-blue">Data &amp; Analytics</div>
+        <div class="co-card__name">BG Data Builders</div>
+        <p class="co-card__desc">Sustainable data center construction powered by proprietary PTE green turbines. Tier III/IV certified facilities with end-to-end project management — from site selection to long-term operations.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 06 -->
+      <a class="co-card r" href="https://biogrowrobotics.com" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/Biogrow%20Robotics.jpeg" alt="Biogrow Robotics — Agricultural automation" loading="lazy">
+        </div>
+        <div class="co-card__num">06</div>
+        <div class="co-card__pill p-teal">Agricultural Robotics</div>
+        <div class="co-card__name">Biogrow Robotics</div>
+        <p class="co-card__desc">Autonomous robots for planting, monitoring, and harvesting in complex, large-scale agricultural environments — reducing labor dependency and maximizing precision at every growth stage.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 07 -->
+      <a class="co-card r" href="https://cattlegrow.com" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/Cattlegrow.png" alt="CattleGrow — Herd management" loading="lazy">
+        </div>
+        <div class="co-card__num">07</div>
+        <div class="co-card__pill p-amber">Livestock Management</div>
+        <div class="co-card__name">CattleGrow</div>
+        <p class="co-card__desc">The operating system for modern cattle operations — GPS collars, RFID identification, AI health monitoring, feeding management, and financial intelligence unified in a single platform.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 08 -->
+      <a class="co-card r" href="https://modularloftusa.com" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/I%201.png" alt="Modular Loft USA — Modular architecture" loading="lazy">
+        </div>
+        <div class="co-card__num">08</div>
+        <div class="co-card__pill p-rose">Modular Construction</div>
+        <div class="co-card__name">Modular Loft USA</div>
+        <p class="co-card__desc">Forward-thinking modular architecture combining innovation, precision, and timeless aesthetics. Residential and urban spaces designed for the way you live — built in weeks, not months.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 09 -->
+      <a class="co-card r" href="http://primeblockstech.com" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/Prime%20blocks%20tech.png" alt="Prime Tech Blocks — Advanced construction systems" loading="lazy">
+        </div>
+        <div class="co-card__num">09</div>
+        <div class="co-card__pill p-slate">Structural Materials</div>
+        <div class="co-card__name">Prime Tech Blocks</div>
+        <p class="co-card__desc">Advanced construction systems delivering high-resistance structural blocks for sustainable building at scale — engineered for durability, modularity, and low environmental impact.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 10 -->
+      <a class="co-card r" href="https://web-rose-chi-68.vercel.app/" target="_blank" rel="noopener noreferrer">
+        <div class="co-card__img">
+          <img src="images/Road%20master.png" alt="Road Master Tech — Rural road construction" loading="lazy">
+        </div>
+        <div class="co-card__num">10</div>
+        <div class="co-card__pill p-slate">Road Infrastructure</div>
+        <div class="co-card__name">Road Master Tech</div>
+        <p class="co-card__desc">Technology and management for rural road construction and maintenance using low-impact, durable materials — delivering up to 2 km of road per week with minimal environmental footprint.</p>
+        <div class="co-card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════ PHILOSOPHY ═══════════════════════════ -->
+  <section class="philosophy" id="philosophy">
+    <p class="philosophy__tag r">
+      <svg width="6" height="6" viewBox="0 0 6 6" fill="none" aria-hidden="true">
+        <circle cx="3" cy="3" r="3" fill="currentColor"/>
+      </svg>
+      Our Philosophy
+    </p>
+    <h2 class="philosophy__q r">
+      Life is the <em>best</em><br/>business model.
+    </h2>
+    <p class="philosophy__body r">
+      We don't sell sustainability — we practice it in every investment decision,
+      in every company we form, and in every process we optimize. Nature doesn't
+      produce waste. Neither should we.
+    </p>
+  </section>
+
+  <!-- ══════════════════════ ABOUT / STATS ════════════════════════ -->
+  <section class="about" id="about">
+    <div class="about__inner">
+      <div class="r">
+        <h2 class="about__headline">
+          Building companies that create lasting value — for investors, communities, and the planet.
+        </h2>
+        <p class="about__body">
+          Since 2011, Biogrow Group has assembled a portfolio of businesses united by a single thesis:
+          that the most durable companies are those that work <em>with</em> natural systems,
+          not against them. Across agriculture, technology, construction, and AI,
+          we build for the long term.
+        </p>
+      </div>
+      <div>
+        <div class="stats r">
+          <div class="stat">
+            <div class="stat__num" data-count="10">0<sup>+</sup></div>
+            <div class="stat__label">Companies</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num" data-count="15">0<sup>+</sup></div>
+            <div class="stat__label">Years active</div>
+          </div>
+          <div class="stat">
+            <div class="stat__num" data-count="23">0<sup>+</sup></div>
+            <div class="stat__label">Countries</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ IMPACT / NUMBERS ════════════════════ -->
+  <section class="impact" id="impact">
+    <div class="impact__inner">
+      <div class="section-head r">
+        <div>
+          <p class="section-tag">Group Impact</p>
+          <h2 class="section-h2">Numbers that move industries.</h2>
+        </div>
+        <div class="section-tag">Est. 2011</div>
+      </div>
+      <div class="impact__grid r">
+        <div class="impact__cell impact__cell--lead">
+          <div class="impact__label">Total capital deployed</div>
+          <div class="impact__big">$<span>94.7</span>M</div>
+          <p class="impact__desc">Equity capital allocated across 10 operating subsidiaries since 2011 — covering infrastructure build-out, technology development, agricultural facilities, and working capital. Zero external debt.</p>
+        </div>
+        <div class="impact__cell">
+          <div class="impact__label">Water saved vs. conventional</div>
+          <div class="impact__big"><span>95</span>%</div>
+          <p class="impact__desc">Aeroponic and hydroponic systems across Biogrow Greens, Biogrow Fodder, and BiogrowFeed reduce water consumption by up to 95% versus soil-based agriculture.</p>
+        </div>
+        <div class="impact__cell">
+          <div class="impact__label">Operational labor reduction</div>
+          <div class="impact__big"><span>85</span>%</div>
+          <p class="impact__desc">Ununpentium Labs AI deployments deliver an average 85% reduction in manual effort across enterprise operations — $2.3M saved per client annually.</p>
+        </div>
+        <div class="impact__cell">
+          <div class="impact__label">Active countries</div>
+          <div class="impact__big"><span>23</span>+</div>
+          <p class="impact__desc">Group companies operate, license, or distribute across 23+ countries, with primary operations in North America and expansion underway in LATAM and EMEA.</p>
+        </div>
+        <div class="impact__cell">
+          <div class="impact__label">Monthly fresh produce yield</div>
+          <div class="impact__big"><span>220</span>K<sup style="font-size:1.2rem;opacity:.5">lbs</sup></div>
+          <p class="impact__desc">BiogrowGreens' South Carolina facility produces 220,000 lbs of pesticide-free tomatoes monthly from 990 aeroponic towers — scaling to 1,500.</p>
+        </div>
+        <div class="impact__cell">
+          <div class="impact__label">AI road scan accuracy</div>
+          <div class="impact__big"><span>99</span>.2%</div>
+          <p class="impact__desc">Road Master Tech's AI inspection platform achieves 99.2% defect detection accuracy — SOC 2 Type II certified, delivering 40% cost reduction vs. reactive maintenance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ SECTORS ══════════════════════════════ -->
+  <section class="sectors" id="sectors">
+    <div class="sectors__inner">
+      <div class="section-head r">
+        <div>
+          <p class="section-tag">Industries</p>
+          <h2 class="section-h2">Five verticals. One thesis.</h2>
+        </div>
+        <p class="section-tag" style="max-width:32ch;text-align:right;line-height:1.6;letter-spacing:.04em;color:var(--text-2);text-transform:none;font-size:.8rem">Every company in the group operates at the intersection of technology and essential infrastructure.</p>
+      </div>
+
+      <div class="sector-item r">
+        <div class="sector-item__num">01 / 05</div>
+        <div class="sector-item__name">Artificial Intelligence</div>
+        <div class="sector-item__companies">Ununpentium Labs<br/><span style="color:var(--text-3)">Applied AI · Agent Orchestration · Operational Analytics</span></div>
+        <div class="sector-item__pill">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--accent-light);display:inline-block"></span>
+          Flagship
+        </div>
+        <div class="sector-item__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="sector-item r">
+        <div class="sector-item__num">02 / 05</div>
+        <div class="sector-item__name">AgriTech &amp; Controlled Farming</div>
+        <div class="sector-item__companies">BiogrowGreens · Biogrow Fodder · BiogrowFeed<br/><span style="color:var(--text-3)">Aeroponics · Hydroponic Forage · Equine Nutrition</span></div>
+        <div class="sector-item__pill">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--accent-light);display:inline-block"></span>
+          3 Companies
+        </div>
+        <div class="sector-item__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="sector-item r">
+        <div class="sector-item__num">03 / 05</div>
+        <div class="sector-item__name">Livestock &amp; Robotics</div>
+        <div class="sector-item__companies">CattleGrow · Biogrow Robotics<br/><span style="color:var(--text-3)">Herd OS · GPS Collars · Autonomous Farm Robots</span></div>
+        <div class="sector-item__pill">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--accent-light);display:inline-block"></span>
+          2 Companies
+        </div>
+        <div class="sector-item__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="sector-item r">
+        <div class="sector-item__num">04 / 05</div>
+        <div class="sector-item__name">Construction &amp; Materials</div>
+        <div class="sector-item__companies">Modular Loft USA · Prime Tech Blocks · BG Data Builders<br/><span style="color:var(--text-3)">Modular Architecture · EPS Systems · Green Data Centers</span></div>
+        <div class="sector-item__pill">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--accent-light);display:inline-block"></span>
+          3 Companies
+        </div>
+        <div class="sector-item__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="sector-item r">
+        <div class="sector-item__num">05 / 05</div>
+        <div class="sector-item__name">Infrastructure &amp; Smart Cities</div>
+        <div class="sector-item__companies">Road Master Tech<br/><span style="color:var(--text-3)">AI Road Inspection · Predictive Maintenance · Municipal Intelligence</span></div>
+        <div class="sector-item__pill">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--accent-light);display:inline-block"></span>
+          1 Company
+        </div>
+        <div class="sector-item__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ ESG / SUSTAINABILITY ══════════════════ -->
+  <section class="esg" id="esg">
+    <div class="esg__inner">
+      <div class="section-head r" style="border-color:rgba(255,255,255,0.06)">
+        <div>
+          <p class="section-tag">Sustainability</p>
+          <h2 class="section-h2">Nature doesn't produce waste.<br/>Neither should we.</h2>
+        </div>
+        <p class="section-tag" style="max-width:30ch;text-align:right;line-height:1.6;letter-spacing:.04em;color:var(--text-2);text-transform:none;font-size:.8rem">Environmental performance metrics aggregated across all group companies as of 2025.</p>
+      </div>
+      <div class="esg__grid r">
+        <div class="esg__card">
+          <div class="esg__icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.3" stroke-linecap="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="esg__metric"><span>95</span>%</div>
+          <div class="esg__name">Water Reduction</div>
+          <div class="esg__detail">Aeroponic and hydroponic systems across BiogrowGreens, Biogrow Fodder, and BiogrowFeed save up to 95% water compared to conventional field farming.</div>
+        </div>
+        <div class="esg__card">
+          <div class="esg__icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </div>
+          <div class="esg__metric"><span>0</span> ppm</div>
+          <div class="esg__name">Pesticides Used</div>
+          <div class="esg__detail">Sealed controlled-environment farms eliminate the need for pesticides, herbicides, and agrochemicals — every crop is clean from seedling to delivery box.</div>
+        </div>
+        <div class="esg__card">
+          <div class="esg__icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.3" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div class="esg__metric">PTE <span>Green</span></div>
+          <div class="esg__name">Clean Energy Infra</div>
+          <div class="esg__detail">BG Data Builders deploys proprietary PTE green turbines in all data center projects — renewable, energy-independent facilities with Tier III/IV certifications.</div>
+        </div>
+        <div class="esg__card">
+          <div class="esg__icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.3" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div class="esg__metric"><span>50</span>%</div>
+          <div class="esg__name">Faster Construction</div>
+          <div class="esg__detail">Prime Tech Blocks' PB3D EPS panel system cuts build timelines by up to 50% while improving thermal insulation by 20% — less material, less waste, faster delivery.</div>
+        </div>
+        <div class="esg__card">
+          <div class="esg__icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.3" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="esg__metric"><span>365</span>d</div>
+          <div class="esg__name">Year-Round Production</div>
+          <div class="esg__detail">No seasonality, no weather dependency. Controlled environments produce at consistent capacity 365 days a year — eliminating agricultural waste from crop failures.</div>
+        </div>
+        <div class="esg__card">
+          <div class="esg__icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+          </div>
+          <div class="esg__metric"><span>40</span>%</div>
+          <div class="esg__name">Feed Cost Reduction</div>
+          <div class="esg__detail">Biogrow Fodder's hydroponic systems reduce livestock feed costs by up to 40%, cutting land usage and transport miles while improving herd digestibility to 80–90%.</div>
+        </div>
+        <div class="esg__card">
+          <div class="esg__icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.3" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="esg__metric"><span>99</span>.2%</div>
+          <div class="esg__name">Road AI Accuracy</div>
+          <div class="esg__detail">Road Master Tech's predictive maintenance platform reduces road repair costs by 40% — extending infrastructure lifespan and cutting emergency intervention waste.</div>
+        </div>
+        <div class="esg__card">
+          <div class="esg__icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="1.3" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="esg__metric"><span>500</span>+</div>
+          <div class="esg__name">Ranches Empowered</div>
+          <div class="esg__detail">CattleGrow's livestock OS connects 500+ ranch operations to real-time herd intelligence — reducing antibiotic overuse, improving yield, and cutting operational overhead.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ LEADERSHIP ═══════════════════════════ -->
+  <section class="leadership" id="leadership">
+    <div class="leadership__inner">
+      <div class="section-head r">
+        <div>
+          <p class="section-tag">Leadership</p>
+          <h2 class="section-h2">The people building it.</h2>
+        </div>
+        <div class="section-tag">Executive Team</div>
+      </div>
+      <div class="leadership__grid">
+        <div class="leader-card r">
+          <div class="leader-card__avatar">
+            <div class="leader-card__initials">SA</div>
+            <div class="leader-card__accent"></div>
+          </div>
+          <div class="leader-card__body">
+            <div class="leader-card__name">Serji Armikhanian</div>
+            <div class="leader-card__role">President</div>
+            <p class="leader-card__bio">Leads the strategic vision and capital allocation across all group companies. Former architect of multi-sector expansion initiatives with 200+ projects delivered across North America and Europe.</p>
+          </div>
+        </div>
+        <div class="leader-card r">
+          <div class="leader-card__avatar">
+            <div class="leader-card__initials">GS</div>
+            <div class="leader-card__accent"></div>
+          </div>
+          <div class="leader-card__body">
+            <div class="leader-card__name">Gabriel Sakc</div>
+            <div class="leader-card__role">Chief Executive Officer</div>
+            <p class="leader-card__bio">Drives operational execution and technology integration across the Biogrow portfolio. Architect of the group's AgriTech infrastructure and the Ununpentium Labs AI roadmap.</p>
+          </div>
+        </div>
+        <div class="leader-card r">
+          <div class="leader-card__avatar">
+            <div class="leader-card__initials">IA</div>
+            <div class="leader-card__accent"></div>
+          </div>
+          <div class="leader-card__body">
+            <div class="leader-card__name">Ignacio Areal</div>
+            <div class="leader-card__role">Chief Operating Officer</div>
+            <p class="leader-card__bio">Oversees day-to-day operations, supply chain optimization, and cross-company process alignment. Spearheads the group's expansion into 23+ countries with lean operational frameworks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ TIMELINE ═════════════════════════════ -->
+  <section class="timeline" id="history">
+    <div class="timeline__inner">
+      <div class="section-head r">
+        <div>
+          <p class="section-tag">History</p>
+          <h2 class="section-h2">Built over 15 years.</h2>
+        </div>
+        <div class="section-tag">2011 — Present</div>
+      </div>
+      <div class="timeline__track">
+        <div class="milestone r">
+          <div class="milestone__dot"></div>
+          <div class="milestone__year">2011</div>
+          <div class="milestone__title">Group Founded</div>
+          <p class="milestone__desc">Biogrow Holding established with the thesis that durable companies work with natural systems, not against them.</p>
+        </div>
+        <div class="milestone r">
+          <div class="milestone__dot"></div>
+          <div class="milestone__year">2015</div>
+          <div class="milestone__title">AgriTech Division</div>
+          <p class="milestone__desc">Launch of the first hydroponic fodder system. Biogrow Fodder and BiogrowFeed begin commercial operations in South Carolina.</p>
+        </div>
+        <div class="milestone r">
+          <div class="milestone__dot"></div>
+          <div class="milestone__year">2018</div>
+          <div class="milestone__title">Construction Vertical</div>
+          <p class="milestone__desc">Modular Loft USA and Prime Tech Blocks established. First international project delivered. 40+ architecture awards accumulated.</p>
+        </div>
+        <div class="milestone r">
+          <div class="milestone__dot"></div>
+          <div class="milestone__year">2021</div>
+          <div class="milestone__title">AI &amp; Digital Layer</div>
+          <p class="milestone__desc">Ununpentium Labs founded as the group's AI flagship. Road Master Tech and CattleGrow platforms launch — covering infrastructure and livestock intelligence.</p>
+        </div>
+        <div class="milestone r">
+          <div class="milestone__dot"></div>
+          <div class="milestone__year">2024</div>
+          <div class="milestone__title">Aeroponic Scale-Up</div>
+          <p class="milestone__desc">BiogrowGreens' South Carolina facility reaches 990 towers and 220,000 lbs/month. BG Data Builders deploys first PTE green turbine data center.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ PARTNERS ═════════════════════════════ -->
+  <section class="partners" id="partners">
+    <div class="partners__inner">
+      <div class="section-head r">
+        <div>
+          <p class="section-tag">Partners &amp; Clients</p>
+          <h2 class="section-h2">Trusted by leaders.</h2>
+        </div>
+        <div class="section-tag">Global Portfolio</div>
+      </div>
+      <div class="partners__logos r">
+        <div class="partner-logo"><span>VINCI</span></div>
+        <div class="partner-logo"><span>Skanska</span></div>
+        <div class="partner-logo"><span>Bouygues</span></div>
+        <div class="partner-logo"><span>Hochtief</span></div>
+        <div class="partner-logo"><span>McKinsey &amp; Co.</span></div>
+        <div class="partner-logo"><span>Deloitte</span></div>
+        <div class="partner-logo"><span>KPMG</span></div>
+        <div class="partner-logo"><span>AXA</span></div>
+        <div class="partner-logo"><span>Axiom Capital</span></div>
+        <div class="partner-logo"><span>PinnacleHealth</span></div>
+        <div class="partner-logo"><span>Allianz</span></div>
+        <div class="partner-logo" style="border-right:none"><span>Zurich Insurance</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ INVESTORS ════════════════════════════ -->
+  <section class="investors" id="investors">
+    <div class="investors__inner">
+      <div class="r">
+        <p class="section-tag" style="margin-bottom:2rem">Investor Relations</p>
+        <h2 class="investors__headline">Built for the long term.<br/><em style="font-style:italic;color:var(--accent-light)">Backed with conviction.</em></h2>
+        <p class="investors__body">Biogrow Group operates across high-growth sectors with structural tailwinds: food security, AI-driven automation, sustainable construction, and smart infrastructure. Our portfolio is designed for durability — each company generates its own revenue and operates independently while sharing the group's technology and distribution advantages.</p>
+        <a href="mailto:investors@biogrowgroup.com" class="investors__cta">
+          Request Investor Deck
+          <span class="investors__cta-icon">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </span>
+        </a>
+      </div>
+      <div class="investors__metrics r">
+        <div class="inv-metric">
+          <div class="inv-metric__num">10<span>+</span></div>
+          <div class="inv-metric__label">Active companies</div>
+        </div>
+        <div class="inv-metric">
+          <div class="inv-metric__num">14<span>+</span></div>
+          <div class="inv-metric__label">Years operating</div>
+        </div>
+        <div class="inv-metric">
+          <div class="inv-metric__num">23<span>+</span></div>
+          <div class="inv-metric__label">Countries reached</div>
+        </div>
+        <div class="inv-metric">
+          <div class="inv-metric__num">5<span>×</span></div>
+          <div class="inv-metric__label">Verticals diversified</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Investment thesis -->
+    <div class="inv-thesis r">
+      <div class="inv-thesis-card">
+        <div class="inv-thesis-card__num">01 — Thesis</div>
+        <div class="inv-thesis-card__title">Structural tailwinds,<br/>not cyclical bets</div>
+        <p class="inv-thesis-card__body">Every sector in our portfolio — food security, AI automation, sustainable construction, road infrastructure — is driven by decade-long macro forces. We don't chase trends; we build inside them.</p>
+      </div>
+      <div class="inv-thesis-card">
+        <div class="inv-thesis-card__num">02 — Moat</div>
+        <div class="inv-thesis-card__title">Proprietary technology<br/>at every layer</div>
+        <p class="inv-thesis-card__body">Each subsidiary operates on proprietary systems — aeroponic control stacks, AI inference engines, robotics firmware, livestock data platforms. The technology compounds across the group via BG Data's shared infrastructure.</p>
+      </div>
+      <div class="inv-thesis-card">
+        <div class="inv-thesis-card__num">03 — Structure</div>
+        <div class="inv-thesis-card__title">Independent units,<br/>shared upside</div>
+        <p class="inv-thesis-card__body">Each company has its own P&amp;L, management team, and revenue. The group provides technology, distribution access, and capital allocation — capturing cross-portfolio synergies without operational bottlenecks.</p>
+      </div>
+    </div>
+
+    <!-- Key highlights bar -->
+    <div class="inv-highlights r">
+      <div class="inv-hl">
+        <div class="inv-hl__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="inv-hl__label">Debt position</div>
+        <div class="inv-hl__value">Zero external debt<br/>at group level</div>
+      </div>
+      <div class="inv-hl">
+        <div class="inv-hl__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-4"/></svg>
+        </div>
+        <div class="inv-hl__label">Revenue model</div>
+        <div class="inv-hl__value">8 independent<br/>revenue streams</div>
+      </div>
+      <div class="inv-hl">
+        <div class="inv-hl__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div class="inv-hl__label">Track record</div>
+        <div class="inv-hl__value">Profitable operations<br/>since 2011</div>
+      </div>
+      <div class="inv-hl">
+        <div class="inv-hl__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="inv-hl__label">Expansion</div>
+        <div class="inv-hl__value">Active in LATAM,<br/>EMEA &amp; North America</div>
+      </div>
+    </div>
+
+    <!-- Proof / capital table + structure -->
+    <div class="inv-proof">
+      <div class="r">
+        <div class="inv-proof__label">Capital &amp; Portfolio Overview</div>
+        <div class="inv-proof-row">
+          <span class="inv-proof-row__key">Total capital deployed</span>
+          <span class="inv-proof-row__val green">$94.7M</span>
+        </div>
+        <div class="inv-proof-row">
+          <span class="inv-proof-row__key">Active portfolio companies</span>
+          <span class="inv-proof-row__val">10</span>
+        </div>
+        <div class="inv-proof-row">
+          <span class="inv-proof-row__key">Industries represented</span>
+          <span class="inv-proof-row__val">AgTech · AI · Construction · Infra · Data</span>
+        </div>
+        <div class="inv-proof-row">
+          <span class="inv-proof-row__key">Ownership model</span>
+          <span class="inv-proof-row__val">Majority-owned subsidiaries</span>
+        </div>
+        <div class="inv-proof-row">
+          <span class="inv-proof-row__key">Headquarters</span>
+          <span class="inv-proof-row__val">Anderson, SC — USA</span>
+        </div>
+        <div class="inv-proof-row">
+          <span class="inv-proof-row__key">Capital structure</span>
+          <span class="inv-proof-row__val green">Equity-only</span>
+        </div>
+        <div class="inv-proof-row">
+          <span class="inv-proof-row__key">Governance</span>
+          <span class="inv-proof-row__val">Board-led with independent directors</span>
+        </div>
+      </div>
+      <div class="r">
+        <div class="inv-structure__label">Why Biogrow Group</div>
+        <div class="inv-structure-item">
+          <div class="inv-structure-item__dot"></div>
+          <div>
+            <div class="inv-structure-item__title">Bootstrapped to 10 companies</div>
+            <div class="inv-structure-item__desc">Zero VC dependency. Every subsidiary was built with disciplined internal capital, proving each business model before expansion.</div>
+          </div>
+        </div>
+        <div class="inv-structure-item">
+          <div class="inv-structure-item__dot"></div>
+          <div>
+            <div class="inv-structure-item__title">Real assets, not just software</div>
+            <div class="inv-structure-item__desc">The portfolio includes physical infrastructure, agricultural facilities, patented aeroponic systems, and hardware — tangible floor value alongside software margin.</div>
+          </div>
+        </div>
+        <div class="inv-structure-item">
+          <div class="inv-structure-item__dot"></div>
+          <div>
+            <div class="inv-structure-item__title">Uncorrelated revenue streams</div>
+            <div class="inv-structure-item__desc">Food production, AI services, construction, road data, and livestock management don't move together. Macro volatility in one sector is absorbed across the portfolio.</div>
+          </div>
+        </div>
+        <div class="inv-structure-item">
+          <div class="inv-structure-item__dot"></div>
+          <div>
+            <div class="inv-structure-item__title">Operator-led management</div>
+            <div class="inv-structure-item__desc">Founders and operators run each subsidiary. Group leadership sets strategy and allocates capital — keeping execution close to the business, not the boardroom.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="inv-docs r">
+      <a href="mailto:investors@biogrowgroup.com?subject=Investor Deck Request" class="inv-doc-card">
+        <div class="inv-doc-card__tag">PDF · 2025</div>
+        <div class="inv-doc-card__title">Investor Deck</div>
+        <div class="inv-doc-card__meta">Group overview, portfolio breakdown, financials &amp; growth thesis. Request via email.</div>
+        <div class="inv-doc-card__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </a>
+      <a href="mailto:investors@biogrowgroup.com?subject=ESG Report Request" class="inv-doc-card">
+        <div class="inv-doc-card__tag">Report · 2024</div>
+        <div class="inv-doc-card__title">ESG Impact Report</div>
+        <div class="inv-doc-card__meta">Environmental, social, and governance metrics across all 10 subsidiaries. Water, carbon, labor data.</div>
+        <div class="inv-doc-card__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </a>
+      <a href="mailto:investors@biogrowgroup.com?subject=Portfolio Overview Request" class="inv-doc-card">
+        <div class="inv-doc-card__tag">Overview · 2025</div>
+        <div class="inv-doc-card__title">Portfolio Overview</div>
+        <div class="inv-doc-card__meta">One-pager per subsidiary: revenue model, TAM, key clients, technology stack, and leadership team.</div>
+        <div class="inv-doc-card__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </a>
+      <a href="mailto:investors@biogrowgroup.com?subject=Annual Update Request" class="inv-doc-card">
+        <div class="inv-doc-card__tag">Letter · 2024</div>
+        <div class="inv-doc-card__title">Annual Investor Update</div>
+        <div class="inv-doc-card__meta">Chairman's letter covering group performance, capital allocation decisions, and strategic priorities for 2025.</div>
+        <div class="inv-doc-card__arrow">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ CAREERS ══════════════════════════════ -->
+  <section class="careers" id="careers">
+    <div class="careers__inner">
+      <div class="section-head r">
+        <div>
+          <p class="section-tag">Careers</p>
+          <h2 class="section-h2">Work on what matters.</h2>
+        </div>
+        <a href="mailto:careers@biogrowgroup.com" class="section-tag" style="color:var(--accent-light);letter-spacing:.06em;text-transform:none;font-size:.8rem;transition:opacity .3s">careers@biogrowgroup.com</a>
+      </div>
+      <div class="career-role r">
+        <div class="career-role__title">AI Solutions Engineer</div>
+        <div class="career-role__company">Ununpentium Labs</div>
+        <div class="career-role__location">Remote · Anderson, SC</div>
+        <div class="career-role__tag">Full-Time</div>
+        <svg class="career-role__arrow" width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="career-role r">
+        <div class="career-role__title">Aeroponic Systems Technician</div>
+        <div class="career-role__company">BiogrowGreens</div>
+        <div class="career-role__location">Anderson, SC</div>
+        <div class="career-role__tag">Full-Time</div>
+        <svg class="career-role__arrow" width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="career-role r">
+        <div class="career-role__title">Livestock Platform Engineer</div>
+        <div class="career-role__company">CattleGrow</div>
+        <div class="career-role__location">Remote · US</div>
+        <div class="career-role__tag">Full-Time</div>
+        <svg class="career-role__arrow" width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="career-role r">
+        <div class="career-role__title">Modular Architecture Designer</div>
+        <div class="career-role__company">Modular Loft USA</div>
+        <div class="career-role__location">New York, NY</div>
+        <div class="career-role__tag">Full-Time</div>
+        <svg class="career-role__arrow" width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="career-role r">
+        <div class="career-role__title">Road Infrastructure Data Analyst</div>
+        <div class="career-role__company">Road Master Tech</div>
+        <div class="career-role__location">Remote · Global</div>
+        <div class="career-role__tag">Contract</div>
+        <svg class="career-role__arrow" width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="career-role r">
+        <div class="career-role__title">Hydroponic Production Manager</div>
+        <div class="career-role__company">Biogrow Fodder</div>
+        <div class="career-role__location">Anderson, SC</div>
+        <div class="career-role__tag">Full-Time</div>
+        <svg class="career-role__arrow" width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ CONTACT CTA ══════════════════════════ -->
+  <section class="contact-cta" id="contact-cta">
+    <div class="contact-cta__inner">
+      <p class="contact-cta__tag r">Get in touch</p>
+      <h2 class="contact-cta__headline r">
+        Let's build<br/>
+        <em>tomorrow.</em>
+      </h2>
+      <p class="contact-cta__body r">Whether you're an investor, potential partner, enterprise client, or talented individual looking to join the group — we want to hear from you.</p>
+      <div class="contact-cta__actions r">
+        <a href="mailto:hello@biogrowgroup.com" class="btn-cta-primary">
+          Send a message
+          <span class="ic">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+        </a>
+        <a href="#investors" class="btn-cta-ghost">Investor deck &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ FOOTER ════════════════════════════════ -->
+  <footer class="footer" id="contact">
+    <div class="footer__top">
+      <div>
+        <div class="footer__brand">Biogrow<span>.</span>Group</div>
+        <p class="footer__tagline">Building the businesses of tomorrow. One company at a time.</p>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <div class="footer__col-title">Portfolio</div>
+          <ul>
+            <li><a href="https://ununpentiumlabs.com" target="_blank" rel="noopener">Ununpentium Labs</a></li>
+            <li><a href="https://biogrowfodder.com" target="_blank" rel="noopener">Biogrow Fodder</a></li>
+            <li><a href="https://www.biogrowfeed.com" target="_blank" rel="noopener">BiogrowFeed</a></li>
+            <li><a href="https://www.biogrowgreens.com" target="_blank" rel="noopener">BiogrowGreens</a></li>
+            <li><a href="https://bgdatabuilders.com" target="_blank" rel="noopener">BG Data Builders</a></li>
+            <li><a href="https://biogrowrobotics.com" target="_blank" rel="noopener">Biogrow Robotics</a></li>
+            <li><a href="https://cattlegrow.com" target="_blank" rel="noopener">CattleGrow</a></li>
+            <li><a href="https://modularloftusa.com" target="_blank" rel="noopener">Modular Loft USA</a></li>
+            <li><a href="http://primeblockstech.com" target="_blank" rel="noopener">Prime Tech Blocks</a></li>
+            <li><a href="https://web-rose-chi-68.vercel.app/" target="_blank" rel="noopener">Road Master Tech</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <div class="footer__col-title">Group</div>
+          <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#leadership">Leadership</a></li>
+            <li><a href="#investors">Investors</a></li>
+            <li><a href="#esg">Sustainability</a></li>
+            <li><a href="#careers">Careers</a></li>
+            <li><a href="#history">History</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <div class="footer__col-title">Connect</div>
+          <ul>
+            <li><a href="mailto:hello@biogrowgroup.com">hello@biogrowgroup.com</a></li>
+            <li><a href="#">LinkedIn</a></li>
+            <li><a href="#">Twitter / X</a></li>
+            <li><a href="#">Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span class="footer__copy">© 2025 Biogrow Holding Group. All rights reserved.</span>
+      <div class="footer__legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    'use strict';
+
+    /* ── LOADER ───────────────────────────────────────────────────── */
+    window.addEventListener('load', () => {
+      // Splash plays once: materialize 2.6s + brief hold, then fade.
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('out');
+        // Trigger hero headline mask reveal
+        setTimeout(() => {
+          document.getElementById('heroH1').classList.add('go');
+          // Start the cycler ~50ms after line 2's reveal completes
+          // (line 2: transition-delay 0.96s + duration 1.05s = 2010ms)
+          setTimeout(startHeroCycler, 2050);
+        }, 250);
+      }, 2800);
+    });
+
+    /* ── HERO CYCLER (10 companies → Biogrow) ─────────────────────── */
+    function startHeroCycler() {
+      const cycler = document.getElementById('heroCycler');
+      if (!cycler) return;
+      const items = Array.from(cycler.querySelectorAll('.hcyc-item'));
+      if (items.length < 2) return;
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
+        items[items.length - 1].classList.add('is-active');
+        cycler.classList.add('is-final');
+        return;
+      }
+
+      // Show first item immediately, then rotate.
+      items[0].classList.add('is-active');
+
+      let i = 0;
+      const STEP = 175;     // ms between cycles (rotating names)
+      const HOLD = 360;     // ms before final "Biogrow" lands (extra beat)
+
+      function next() {
+        items[i].classList.remove('is-active');
+        items[i].classList.add('is-out');
+        i++;
+        const nextItem = items[i];
+        const isFinal = nextItem.classList.contains('hcyc-item--final');
+
+        nextItem.classList.add('is-active');
+        if (isFinal) {
+          cycler.classList.add('is-final');
+        }
+      }
+
+      // Small pause so the first name registers, then rotate.
+      setTimeout(() => {
+        const totalCalls = items.length - 1;  // # of next() calls to reach final
+        let calls = 0;
+        function tick() {
+          calls++;
+          // Extra beat right before landing on "Biogrow"
+          const delay = (calls === totalCalls) ? HOLD : STEP;
+          setTimeout(() => {
+            next();
+            if (calls < totalCalls) tick();
+          }, delay);
+        }
+        tick();
+      }, 520);
+    }
+
+    /* ── CUSTOM CURSOR ────────────────────────────────────────────── */
+    const cDot  = document.getElementById('c-dot');
+    const cRing = document.getElementById('c-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cDot.style.left = mx + 'px';
+      cDot.style.top  = my + 'px';
+    });
+
+    (function tick() {
+      rx += (mx - rx) * 0.11;
+      ry += (my - ry) * 0.11;
+      cRing.style.left = rx + 'px';
+      cRing.style.top  = ry + 'px';
+      requestAnimationFrame(tick);
+    })();
+
+    document.querySelectorAll('a, button, .feat, .co-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cRing.classList.add('expand'));
+      el.addEventListener('mouseleave', () => cRing.classList.remove('expand'));
+    });
+
+    /* ── NAV SCROLL ───────────────────────────────────────────────── */
+    const mainNav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      mainNav.classList.toggle('scrolled', window.scrollY > 50);
+    }, { passive: true });
+
+    /* ── NAV TOGGLE ───────────────────────────────────────────────── */
+    const navBtn     = document.getElementById('navBtn');
+    const navOverlay = document.getElementById('navOverlay');
+
+    navBtn.addEventListener('click', () => {
+      const open = navOverlay.classList.toggle('open');
+      navBtn.classList.toggle('open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+
+    // Close overlay on link click
+    navOverlay.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        navOverlay.classList.remove('open');
+        navBtn.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+
+    /* ── SCROLL REVEAL ────────────────────────────────────────────── */
+    const revEls = document.querySelectorAll('.r');
+    const revObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        // Calculate stagger within parent
+        const siblings = [...entry.target.parentElement.children]
+          .filter(c => c.classList.contains('r'));
+        const idx = siblings.indexOf(entry.target);
+        entry.target.style.transitionDelay = Math.min(idx * 0.07, 0.42) + 's';
+        entry.target.classList.add('vis');
+        revObs.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
+
+    revEls.forEach(el => revObs.observe(el));
+
+    /* ── COUNTER ANIMATION ────────────────────────────────────────── */
+    const counters = document.querySelectorAll('[data-count]');
+    const cntObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el  = entry.target;
+        const end = +el.getAttribute('data-count');
+        const sup = el.querySelector('sup')?.outerHTML ?? '';
+        let v = 0;
+        const inc = end / 45;
+        const run = () => {
+          v = Math.min(v + inc, end);
+          el.innerHTML = Math.round(v) + sup;
+          if (v < end) requestAnimationFrame(run);
+        };
+        run();
+        cntObs.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+
+    counters.forEach(el => cntObs.observe(el));
+
+    /* ── HERO CONSTELLATION CANVAS ────────────────────────────────── */
+    (function initConstellation() {
+      const canvas = document.getElementById('heroCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const ACCENT  = [94, 173, 107];   // --accent-light RGB
+      const WHITE   = [242, 242, 240];  // --ink RGB
+      const CONNECT = 145;              // max distance for line connection
+      const MOUSE_R = 180;              // mouse repulsion radius
+      let W, H, particles, raf;
+      let mx = -999, my = -999;
+
+      function count() {
+        return window.innerWidth < 768 ? 45 : 90;
+      }
+
+      function resize() {
+        const hero = document.querySelector('.hero');
+        W = canvas.width  = hero ? hero.offsetWidth  : window.innerWidth;
+        H = canvas.height = hero ? hero.offsetHeight : window.innerHeight;
+      }
+
+      function makeParticle() {
+        const isAccent = Math.random() < 0.3;
+        return {
+          x:  Math.random() * W,
+          y:  Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r:  Math.random() * 1.6 + 0.6,
+          a:  Math.random() * 0.55 + 0.15,
+          pulse: Math.random() * Math.PI * 2,
+          pulseSpeed: 0.012 + Math.random() * 0.018,
+          color: isAccent ? ACCENT : WHITE,
+        };
+      }
+
+      function init() {
+        resize();
+        particles = Array.from({ length: count() }, makeParticle);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // draw connections
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const a = particles[i], b = particles[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > CONNECT) continue;
+            const alpha = (1 - dist / CONNECT) * 0.18;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(${ACCENT.join(',')},${alpha})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+
+        // draw particles
+        particles.forEach(p => {
+          p.pulse += p.pulseSpeed;
+          const pulsed = p.r + Math.sin(p.pulse) * 0.4;
+          const alpha  = p.a + Math.sin(p.pulse) * 0.06;
+
+          // mouse interaction: gentle repulsion
+          const dxm = p.x - mx, dym = p.y - my;
+          const dm  = Math.sqrt(dxm * dxm + dym * dym);
+          if (dm < MOUSE_R && dm > 0) {
+            const force = (1 - dm / MOUSE_R) * 0.6;
+            p.vx += (dxm / dm) * force;
+            p.vy += (dym / dm) * force;
+          }
+
+          // friction
+          p.vx *= 0.97;
+          p.vy *= 0.97;
+
+          // clamp velocity
+          const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          if (speed > 1.2) { p.vx = p.vx / speed * 1.2; p.vy = p.vy / speed * 1.2; }
+
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // wrap edges softly
+          if (p.x < -10) p.x = W + 10;
+          if (p.x > W + 10) p.x = -10;
+          if (p.y < -10) p.y = H + 10;
+          if (p.y > H + 10) p.y = -10;
+
+          // glow
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, pulsed * 3.5);
+          grad.addColorStop(0, `rgba(${p.color.join(',')},${alpha})`);
+          grad.addColorStop(1, `rgba(${p.color.join(',')},0)`);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, pulsed * 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, pulsed, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.color.join(',')},${Math.min(alpha * 2, 0.9)})`;
+          ctx.fill();
+        });
+
+        raf = requestAnimationFrame(draw);
+      }
+
+      // track mouse over hero only
+      document.querySelector('.hero').addEventListener('mousemove', e => {
+        const rect = canvas.getBoundingClientRect();
+        mx = e.clientX - rect.left;
+        my = e.clientY - rect.top;
+      });
+      document.querySelector('.hero').addEventListener('mouseleave', () => { mx = -999; my = -999; });
+
+      window.addEventListener('resize', () => {
+        cancelAnimationFrame(raf);
+        init();
+        draw();
+      });
+
+      // start after loader fades so it doesn't compete with splash
+      setTimeout(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        init();
+        draw();
+        canvas.classList.add('visible');
+      }, 3600);
+    })();
+  </script>
+
+</body>
+</html>
